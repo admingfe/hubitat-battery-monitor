@@ -9,4 +9,4 @@ Seen 2026-12-14 on firmware 2.5.3.149: the Battery page's problem rows used `#fd
 
 **How to apply:** never set an opaque light `background` in app page HTML. Use a translucent tint (`rgba(229,57,53,0.25)` red, `rgba(245,158,11,0.25)` amber, `rgba(46,125,50,0.2)` green), leave the text colour to the theme, and add a second cue (coloured edge, bold text). Borders: `rgba(128,128,128,0.3)`. A test asserts no `background:#hex` on the main page.
 
-The sibling apps still use opaque light colours (lock manager row buttons `#d9f2d9`/`#c8c8c8`, shade manager notice `#e3f5e3`) and may have the same problem in dark theme.
+Fixed the same way in the sibling apps on 2026-12-14 (lock manager 0.7.7, shade manager 0.7.4); each app has a source-scan test that fails on `background:#hex`, the old pastel hexes and `color:#b00` (too dark on the dark page; use `#e53935`).
