@@ -2,3 +2,4 @@
 - [project_live_install_findings](project_live_install_findings.md) - 7 battery devices, 2 long-silent at install; alerts to Pushover only
 - Hubitat page lessons (href params, redraws, button before values, fullJson) are in ..\hubitat-advanced-lockcodemanager\.claude-memory; endpoints (button, devicesList, sticky header) in ..\hubitat-shade-protection-manager\.claude-memory. They apply here too.
 - [reference_hubitat_dark_theme_colours](reference_hubitat_dark_theme_colours.md) - dark theme draws text white; use rgba tints, never opaque light backgrounds
+- [project_phone_presence_check](project_phone_presence_check.md) - planned phone presence alert; spike until 2026-12-18 picks the signal; lastActivityTime is polluted by outgoing notifications
