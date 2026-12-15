@@ -21,7 +21,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-@Field static final String APP_VERSION = "0.1.0"
+@Field static final String APP_VERSION = "0.1.1"
 @Field static final long HOUR_MS = 3600000L
 @Field static final long DAY_MS = 86400000L
 @Field static final int MAX_LOG = 100
@@ -394,7 +394,7 @@ def navRow(String current) {
 def noticeSection() {
     Map n = state.notice as Map
     if (!n || now() - ((n.at ?: 0) as long) >= 15000L) return
-    section { paragraph "<div style='background:#e3f5e3;border-left:4px solid #2e7d32;padding:6px 10px'><b>${htmlEscape(n.text as String)}</b></div>" }
+    section { paragraph "<div style='background:rgba(46,125,50,0.2);border-left:4px solid #2e7d32;padding:6px 10px'><b>${htmlEscape(n.text as String)}</b></div>" }
 }
 
 def setNotice(String text) { state.notice = [text: text, at: now()] }
@@ -416,8 +416,8 @@ def mainPage(params = null) {
         List rows = sortWorstFirst(statusRows(t))
         int bad = rows.count { it.silent || it.low } as int
         section {
-            String head = bad ? "<b style='color:#b00'>${plural(bad as long, 'device')} need${bad == 1 ? 's' : ''} attention.</b>" : "<b>All ${rows.size()} batteries are fine.</b>"
-            if (!settings.notifyDevices) head += "<br><span style='color:#b00'>No alert devices chosen: alerts show here only. Choose them in Settings.</span>"
+            String head = bad ? "<b style='color:#e53935'>${plural(bad as long, 'device')} need${bad == 1 ? 's' : ''} attention.</b>" : "<b>All ${rows.size()} batteries are fine.</b>"
+            if (!settings.notifyDevices) head += "<br><span style='color:#e53935'>No alert devices chosen: alerts show here only. Choose them in Settings.</span>"
             List held = (state.held ?: []) as List
             if (held) head += "<br>${plural(held.size() as long, 'alert')} waiting for quiet hours to end."
             paragraph head
@@ -435,14 +435,17 @@ def mainPage(params = null) {
 
 String batteryTable(List rows, long t) {
     StringBuilder sb = new StringBuilder("<table style='width:100%;border-collapse:collapse'>")
-    sb.append("<tr style='text-align:left;border-bottom:1px solid #999'><th>Device</th><th>Battery</th><th>Last report</th><th>Status</th></tr>")
+    sb.append("<tr style='text-align:left;border-bottom:1px solid rgba(128,128,128,0.6)'><th style='padding-left:10px'>Device</th><th>Battery</th><th>Last report</th><th>Status</th></tr>")
     rows.each { Map r ->
-        String bg = r.silent ? "#fde8e8" : (r.low ? "#fff4d6" : "transparent")
-        sb.append("<tr style='background:${bg};border-bottom:1px solid #ddd'>")
-        sb.append("<td>${htmlEscape(r.name as String)}</td>")
+        // Translucent tints and the theme's own text colour, so rows read in the hub's light and dark themes.
+        String bg = r.silent ? "rgba(229,57,53,0.25)" : (r.low ? "rgba(245,158,11,0.25)" : "transparent")
+        String edge = r.silent ? "#e53935" : (r.low ? "#f59e0b" : "transparent")
+        sb.append("<tr style='background:${bg};border-bottom:1px solid rgba(128,128,128,0.3);box-shadow:inset 4px 0 0 ${edge}'>")
+        sb.append("<td style='padding:4px 8px 4px 10px'>${htmlEscape(r.name as String)}</td>")
         sb.append("<td>${r.pct != null ? r.pct + '%' : '-'}</td>")
         sb.append("<td>${r.last != null ? durText(t - (r.last as long)) + ' ago' : 'never'}</td>")
-        sb.append("<td>${htmlEscape(noteFor(r, t))}</td></tr>")
+        String note = htmlEscape(noteFor(r, t))
+        sb.append("<td>${r.silent || r.low ? '<b>' + note + '</b>' : note}</td></tr>")
     }
     sb.append("</table>")
     return sb.toString()

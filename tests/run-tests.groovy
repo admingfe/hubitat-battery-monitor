@@ -355,6 +355,21 @@ test("every page accepts the params map and renders") { app ->
     assert main.contains("Not reporting for 5 days")
 }
 
+test("pages read in the hub's dark theme: no opaque light backgrounds, problems marked in text too") { app ->
+    // The hub's dark theme draws text white; a light pastel row made it unreadable (seen 2026-12-14).
+    def a = new FakeBattery(id: "1", displayName: "Hall Motion", battery: 10, lastMs: NOON - 5 * DAY)
+    def b = new FakeBattery(id: "2", displayName: "Garage Door", battery: 15, lastMs: NOON)
+    setup(app, [a, b])
+    app.setNotice("Checked.")
+    app.mainPage([:])
+    String all = app.rendered.join("\n")
+    ["#fde8e8", "#fff4d6", "#e3f5e3", "#b00", "#ddd"].each { assert !all.contains(it) }
+    assert !(all =~ /background:#[0-9a-fA-F]{3,6}/)
+    String table = app.rendered.find { it.toString().startsWith("<table") }
+    assert table.contains("Not reporting for 5 days")
+    assert table.contains("rgba(")
+}
+
 test("first run shows the device picker on the main page") { app ->
     app.clock = NOON
     app.mainPage([:])
