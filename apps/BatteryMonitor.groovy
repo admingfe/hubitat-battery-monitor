@@ -21,7 +21,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-@Field static final String APP_VERSION = "0.1.2"
+@Field static final String APP_VERSION = "0.1.3"
 @Field static final long HOUR_MS = 3600000L
 @Field static final long DAY_MS = 86400000L
 @Field static final int MAX_LOG = 100
@@ -442,7 +442,7 @@ String batteryTable(List rows, long t) {
         String edge = r.silent ? "#e53935" : (r.low ? "#f59e0b" : "transparent")
         sb.append("<tr style='background:${bg};border-bottom:1px solid rgba(128,128,128,0.3);box-shadow:inset 4px 0 0 ${edge}'>")
         sb.append("<td style='padding:4px 8px 4px 10px'>${htmlEscape(r.name as String)}</td>")
-        sb.append("<td>${r.pct != null ? r.pct + '%' : '-'}</td>")
+        sb.append("<td>${r.pct != null ? r.pct + '%' + (r.silent ? ' (old)' : '') : '-'}</td>")
         sb.append("<td>${r.last != null ? durText(t - (r.last as long)) + ' ago' : 'never'}</td>")
         String note = htmlEscape(noteFor(r, t))
         sb.append("<td>${r.silent || r.low ? '<b>' + note + '</b>' : note}</td>")

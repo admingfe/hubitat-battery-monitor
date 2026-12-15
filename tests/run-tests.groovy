@@ -383,6 +383,16 @@ test("the battery table shows each device's battery type when it is set, blank w
     assert rows.find { it.contains("Garage Door") }.endsWith("<td></td>")
 }
 
+test("a silent device's battery level is marked old, not shown as current") { app ->
+    def a = new FakeBattery(id: "1", displayName: "Hall Motion", battery: 28, lastMs: NOON - 400 * DAY)
+    def b = new FakeBattery(id: "2", displayName: "Garage Door", battery: 70, lastMs: NOON)
+    setup(app, [a, b])
+    app.mainPage([:])
+    List rows = app.rendered.find { it.toString().startsWith("<table") }.split("</tr>").toList()
+    assert rows.find { it.contains("Hall Motion") }.contains("<td>28% (old)</td>")
+    assert rows.find { it.contains("Garage Door") }.contains("<td>70%</td>")
+}
+
 test("first run shows the device picker on the main page") { app ->
     app.clock = NOON
     app.mainPage([:])
