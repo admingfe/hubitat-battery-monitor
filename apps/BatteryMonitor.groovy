@@ -21,7 +21,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-@Field static final String APP_VERSION = "0.1.1"
+@Field static final String APP_VERSION = "0.1.2"
 @Field static final long HOUR_MS = 3600000L
 @Field static final long DAY_MS = 86400000L
 @Field static final int MAX_LOG = 100
@@ -427,7 +427,7 @@ def mainPage(params = null) {
         section("Device details", hideable: true, hidden: true) {
             rows.each { Map r ->
                 href(name: "dev_${r.id}", page: "devicePage", params: [id: r.id, n: now()], width: 4,
-                     title: htmlEscape(r.name as String), description: (r.pct != null ? "${r.pct}%" : "no level") + (r.type ? " - ${htmlEscape(r.type as String)}" : ""))
+                     title: htmlEscape(r.name as String), description: (r.pct != null ? "${r.pct}%" : "no level") + (r.type ? " - ${htmlEscape(r.type as String)}" : " - set battery type"))
             }
         }
     }
@@ -435,7 +435,7 @@ def mainPage(params = null) {
 
 String batteryTable(List rows, long t) {
     StringBuilder sb = new StringBuilder("<table style='width:100%;border-collapse:collapse'>")
-    sb.append("<tr style='text-align:left;border-bottom:1px solid rgba(128,128,128,0.6)'><th style='padding-left:10px'>Device</th><th>Battery</th><th>Last report</th><th>Status</th></tr>")
+    sb.append("<tr style='text-align:left;border-bottom:1px solid rgba(128,128,128,0.6)'><th style='padding-left:10px'>Device</th><th>Battery</th><th>Last report</th><th>Status</th><th>Battery type</th></tr>")
     rows.each { Map r ->
         // Translucent tints and the theme's own text colour, so rows read in the hub's light and dark themes.
         String bg = r.silent ? "rgba(229,57,53,0.25)" : (r.low ? "rgba(245,158,11,0.25)" : "transparent")
@@ -445,7 +445,8 @@ String batteryTable(List rows, long t) {
         sb.append("<td>${r.pct != null ? r.pct + '%' : '-'}</td>")
         sb.append("<td>${r.last != null ? durText(t - (r.last as long)) + ' ago' : 'never'}</td>")
         String note = htmlEscape(noteFor(r, t))
-        sb.append("<td>${r.silent || r.low ? '<b>' + note + '</b>' : note}</td></tr>")
+        sb.append("<td>${r.silent || r.low ? '<b>' + note + '</b>' : note}</td>")
+        sb.append("<td>${htmlEscape(r.type as String)}</td></tr>")
     }
     sb.append("</table>")
     return sb.toString()

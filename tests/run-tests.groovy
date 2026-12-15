@@ -370,6 +370,19 @@ test("pages read in the hub's dark theme: no opaque light backgrounds, problems 
     assert table.contains("rgba(")
 }
 
+test("the battery table shows each device's battery type when it is set, blank when not") { app ->
+    def a = new FakeBattery(id: "1", displayName: "Hall Motion", battery: 60, lastMs: NOON)
+    def b = new FakeBattery(id: "2", displayName: "Garage Door", battery: 70, lastMs: NOON)
+    setup(app, [a, b])
+    app.settings.d1_type = "CR2032"
+    app.mainPage([:])
+    String table = app.rendered.find { it.toString().startsWith("<table") }
+    assert table.contains("<th>Battery type</th>")
+    List rows = table.split("</tr>").toList()
+    assert rows.find { it.contains("Hall Motion") }.contains("<td>CR2032</td>")
+    assert rows.find { it.contains("Garage Door") }.endsWith("<td></td>")
+}
+
 test("first run shows the device picker on the main page") { app ->
     app.clock = NOON
     app.mainPage([:])
