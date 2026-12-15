@@ -30,7 +30,7 @@ The Hubitat mobile app's notifications are easy to miss. [Pushover](https://push
 
 1. Install Pushover on your phone and create an account. Note your **user key**.
 2. At pushover.net, create an application (for example "Hubitat") and note its **API token**.
-3. In Hubitat: **Devices**, **Add device**, **Virtual**, type **Pushover**. Enter the user key and API token, and click **Save**.
+3. In Hubitat: **Devices**, **Add device**, **Virtual**, then click **All** and type "push" in the search box. The built-in driver is called **Pushover driver**. Name the device, create it, then on its page enter the user key and API token and click **Save Preferences**.
 4. In Battery Monitor's **Settings**, add the Pushover device under **Send alerts to**, and click **Send a test alert**.
 
 ## Known limits
