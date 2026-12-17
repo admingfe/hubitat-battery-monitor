@@ -1,16 +1,28 @@
 ---
 name: project_phone_presence_check
-description: Planned "phone stopped reporting presence" alert for Battery Monitor; a 2026-12-14 to 12-18 spike decides the signal; fallback is no arrive or leave in 7 days
+description: STATUS + handoff for the planned "phone stopped reporting presence" alert in Battery Monitor; next step is running scripts\presence-watch.ps1 -Install on the desktop
 metadata:
   type: project
 ---
 
-**Goal:** alert when a phone's Mobile App Device stops reporting presence. In 2026 both phones were stuck at "present" for months (one since May 30, one since July 21) before anyone noticed, and the arrive and leave rules quietly never fired.
+## Status (2026-12-16, moving to the desktop)
 
-**Decided 2026-12-14:** the check goes in Battery Monitor, which already handles silent-device alerts, Pushover, quiet hours and reminders. A separate app was not chosen.
+**Next step on the desktop:** `git pull`, then `powershell -ExecutionPolicy Bypass -File scripts\presence-watch.ps1 -Install`. The desktop needs the hub login (local.env here, or in the lock manager repo, as for deploy). Leave it running for 2 to 3 days with the desktop awake, then run `-Report` and decide the signal (below). Then `-Uninstall`, delete `%LOCALAPPDATA%\PresenceWatch`, and build the alert.
 
-**The signal is the open question.** `lastActivityTime` is NOT usable: the hub also bumps it when it sends a notification TO the phone, so a phone whose location reporting is broken still looks active. `presence.date` changes only on a real arrive or leave.
-- **Spike:** a Windows scheduled task, "PresenceWatch (temporary)", on the laptop (LAPTOP-GGJI8FUF) logs devices 248 and 249 every 15 minutes (with gaps while the laptop sleeps or is away; wake timers are off in its power plan) to `%LOCALAPPDATA%\PresenceWatch\presence-log.csv`, until 2026-12-18. It shows whether the new Hubitat Elevation app checks in by itself: does `lastActivity` move without a matching `notificationDate`? If yes, use that heartbeat. Delete the task and the folder after.
-- **Fallback (option 1):** alert when there has been no arrive or leave in 7 days. The owner lives at 41West and is often away for 3 to 5 days, so 7 days does not false-alarm on normal trips.
+**Done so far:**
+- Both phones were fixed on 2026-12-14 and 12-15. They moved to the new Hubitat Elevation app (the old "Hubitat Mobile" app is being retired) and were granted Android's "Nearby devices" permission ([[reference_android_local_network_permission]] in the lock repo's memory). Each phone re-linked to its existing Mobile App Device (248 and 249); no new devices.
+- The second phone signs in with its own guest Hubitat account, added to the hub with Hub User Management, not with the hub's admin login.
+- The geofence was first centred on the wrong place and was re-centred in the app on 12-14. If a phone at home reads "not present", check where the app's geofence circle is before anything else.
+- Verified 2026-12-16: both phones reported leave and arrive, Goodbye fired when both were out, Arrive Home fired on return, and a test notification reached the second phone.
+- The first spike ran on the laptop from 12-14 to 12-16 and is now removed. Its readings had gaps of 1.5 to 7 hours while the laptop slept, because wake timers are off there. It saw ONE check-in with no notification or presence change, on the second phone, 18 minutes after its app was set up. That is too little to call a heartbeat, which is why the spike is being re-run on the desktop. The laptop's log stays local on the laptop.
 
-Phone setup lesson: [[reference_android_local_network_permission]] (in the lock repo's memory).
+## The decision the spike makes
+
+**Goal:** alert when a phone stops reporting presence. Before this fix, both phones sat at "present" for months and nobody noticed that the arrive and leave rules never fired.
+
+**Where:** in Battery Monitor (decided 2026-12-14). It already has silent-device alerts, Pushover, quiet hours and reminders.
+
+**Signal:**
+- `lastActivityTime` alone is NOT usable. The hub also bumps it when it SENDS a notification to the phone, so a phone with broken location reporting still looks active.
+- If `-Report` shows regular "phone checking in on its own" entries, a few a day or more, alert when there has been no such check-in for about 1 day. This is the accurate option.
+- Otherwise, use the fallback: alert when a phone has not arrived or left in 7 days. Normal trips are shorter than that, so 7 days does not false-alarm (the owner chose this on 2026-12-14).
